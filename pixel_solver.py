@@ -31,11 +31,11 @@ def two_stage(net, x, widths, stages):
     return x
 
 
-def calibrate(net,x,target,mode,steps=NFE//2):
+def calibrate(net,x,target,mode,steps=NFE//2,lr=.085):
     # Constrain c to [0.25, 1] and initialize at the explicit midpoint rule.
     logits = torch.zeros(steps,requires_grad=mode!="stage")
     c_logits = torch.full((steps,),-0.69314718056,requires_grad=mode!="time")
-    opt = torch.optim.Adam([v for v in (logits,c_logits) if v.requires_grad],lr=.085)
+    opt = torch.optim.Adam([v for v in (logits,c_logits) if v.requires_grad],lr=lr)
     best = float("inf")
     for _ in range(UPDATES):
         widths = logits.softmax(0)
